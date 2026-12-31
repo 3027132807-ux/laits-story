@@ -284,11 +284,13 @@
   }
   function refresh() {
     queued = false;
-    const line = Math.max(mast.getBoundingClientRect().bottom + 8, innerHeight * 0.32);
+    const barBottom = mast.getBoundingClientRect().bottom;
+    const line = Math.max(barBottom + 8, innerHeight * 0.32);
     let c = 0;
     sections.forEach((el, i) => {
       if (el.getBoundingClientRect().top <= line) c = i;
     });
+    entrances?.(barBottom, sections[destination]);
     if (c === destination) {
       destination = null;
       clearTimeout(releaseTimer);
@@ -368,6 +370,7 @@
     new ResizeObserver(queue).observe(document.body);
   }
   document.fonts?.ready.then(resizeGlass);
+  const entrances = setupEntrances();
   if (location.hash) followChapter(location.hash);
   refresh();
   layoutGlass();
@@ -418,20 +421,136 @@
     { passive: true },
   );
 
-  if (!reduced.matches && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
+  function setupEntrances() {
+    if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+
+    // Re-arm beyond the viewport, leaving enough room for the entire entry
+    // movement. Small scroll reversals at the edge won't replay an animation.
+    const cues = new WeakMap();
+    const waiting = new Set();
+    const playing = new Map();
+    const proximity = new IntersectionObserver(
       (entries) => {
-        for (const item of entries) {
-          if (item.isIntersecting) {
-            item.target.classList.add('unfolded');
-            observer.unobserve(item.target);
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) waiting.add(target);
+          else {
+            waiting.delete(target);
+            playing.get(target)?.cancel();
+            if (!target.isConnected) proximity.unobserve(target);
           }
         }
+        if (waiting.size) queue();
       },
-      { threshold: 0.08 },
+      { rootMargin: '80px 0px' },
     );
-    all('.lettering,.banner,.frames,.sheet-line,.costume,.moods,.objects .art').forEach((el) =>
-      observer.observe(el),
-    );
+
+    function watch(selector, kind, stagger = 0, columns = 1) {
+      for (const el of all(selector)) {
+        const index = [...el.parentElement.children].indexOf(el);
+        const delay = (index % columns) * stagger;
+        cues.set(el, { kind, delay, side: index % 2 ? 1 : -1, page: el.closest('section,footer') });
+        proximity.observe(el);
+      }
+    }
+
+    watch('.slides, .end-face, .end-field, .end-print', 'panorama');
+    watch('.cover-caption, .cover-foot, .end-credits, .interlude, .quote, .sheet-en', 'rise');
+    watch('.bio > *', 'rise', 35, 7);
+    watch('.banner, .lettering, .cast-word, .model-sheets h3, .end-logo', 'title');
+    watch('#turntable, .anatomy, .identity, .ensemble, .plush, .fabric-details, .apex-art', 'art');
+    watch('.view-shot', 'pop', 55, 4);
+    watch('#gallery .art', 'art', 80, 2);
+    watch('.motion-frame', 'pop', 65, 5);
+    watch('.moods .art, .legends .art, .objects .art', 'pop', 65, 3);
+    watch('.costume', 'strip', 35, 3);
+    watch('.knit, .guide-title', 'pop');
+    watch('.fabric-copy p, .cross-lockup, .legend-copy h3, .concept-note', 'rise');
+
+    // The gallery mounts a new set of pictures each time it is expanded.
+    find('#other-scenes').addEventListener('click', () => watch('#extra-scenes .art', 'art', 80, 2));
+
+    const glide = 'cubic-bezier(.18,.72,.22,1)';
+    const lift = 'cubic-bezier(.22,.54,.3,1)';
+    const settle = 'cubic-bezier(.38,0,.28,1)';
+    function play(el, { kind, side, delay }, direction) {
+      const unit = Math.min(1, 0.45 + 0.55 * (innerWidth / 650));
+      const y = direction * unit;
+      const position = (x, h) => `${x * unit}px ${h * y}px`;
+      let frames, duration;
+      if (kind === 'panorama') {
+        duration = 1120;
+        frames = [
+          { scale: 1.055, opacity: 0.76, easing: glide },
+          { scale: 1, opacity: 1 },
+        ];
+      } else if (kind === 'title' || kind === 'pop') {
+        const pop = kind === 'pop';
+        duration = pop ? 710 : 840;
+        frames = [
+          {
+            translate: position(0, pop ? 34 : 40),
+            scale: pop ? 0.84 : 0.925,
+            rotate: `${pop ? side * 2.8 : 0}deg`,
+            opacity: 0.16,
+            easing: lift,
+          },
+          {
+            offset: 0.64,
+            translate: position(0, pop ? -4 : -2),
+            scale: pop ? 1.035 : 1.012,
+            rotate: '0deg',
+            opacity: 1,
+            easing: settle,
+          },
+          { translate: '0 0', scale: 1, rotate: '0deg', opacity: 1 },
+        ];
+      } else {
+        const strip = kind === 'strip',
+          art = kind === 'art';
+        duration = art ? 830 : strip ? 730 : 620;
+        frames = [
+          {
+            translate: position(strip ? side * 44 : 0, strip ? 12 : art ? 36 : 22),
+            scale: art ? 0.953 : 1,
+            opacity: 0.18,
+            easing: glide,
+          },
+          { translate: '0 0', scale: 1, opacity: 1 },
+        ];
+      }
+      // Individual transform properties compose with the artwork's permanent
+      // rotations and hover styles. Nothing stays hidden after playback.
+      const animation = el.animate(frames, {
+        id: 'chapter-entrance', duration, delay, fill: 'backwards',
+      });
+      playing.set(el, animation);
+      animation.onfinish = animation.oncancel = () => {
+        if (playing.get(el) === animation) playing.delete(el);
+      };
+    }
+
+    reduced.addEventListener?.('change', () => {
+      if (reduced.matches) for (const animation of playing.values()) animation.cancel();
+    });
+    let lastY = scrollY,
+      direction = 1;
+    return (top, target) => {
+      // Observer and resize updates can arrive one frame after the scroll.
+      if (scrollY !== lastY) direction = Math.sign(scrollY - lastY);
+      lastY = scrollY;
+      const batch = [];
+      for (const el of waiting) {
+        const rect = el.getBoundingClientRect();
+        // Ignore thin slivers behind the glass or at the bottom of the screen.
+        const inset = Math.min(28, rect.height * 0.22);
+        if (!rect.height || rect.top >= innerHeight - inset || rect.bottom <= top + inset) continue;
+        // Mark passing artwork as seen during an anchor jump so it won't
+        // suddenly animate when the navigation lock releases.
+        waiting.delete(el);
+        if (target && cues.get(el).page !== target) continue;
+        if (!reduced.matches && !el.closest('dialog')) batch.push(el);
+      }
+      for (const el of batch) play(el, cues.get(el), direction);
+    };
   }
 })();
