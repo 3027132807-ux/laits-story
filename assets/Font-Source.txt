@@ -1,0 +1,7 @@
+荆南麦圆体 / Kingnam Maiyuan Regular (Version 1.20, 2022-03-14)
+Source  https://github.com/maoken-fonts/KNMaiyuan
+Font  https://raw.githubusercontent.com/maoken-fonts/KNMaiyuan/main/fonts/TTF/KNMaiyuan-Regular.ttf
+SHA-256  94EA78C51086B1EA58C1744784B2335DEA2C5EF1C5193B80E02C7D46B8E0283F
+License  SIL Open Font License 1.1, distributed with the site as OFL-Maiyuan.txt
+https://raw.githubusercontent.com/maoken-fonts/KNMaiyuan/main/OFL.txt
+The website uses a WOFF2 subset produced by FontTools. The original font is not bundled.

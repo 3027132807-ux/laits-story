@@ -1,0 +1,262 @@
+/* The canvas has an explicit CSS size independent of its device-pixel backing store. */
+#turntable {
+  --toolbar-y: 7.85%;
+  --toolbar-x: 5.75%;
+  --expand-size: clamp(37px, 3.25vw, 43px);
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+}
+#turntable canvas#model {
+  position: absolute;
+  inset: 0;
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+#turntable .stage-shadow {
+  pointer-events: none;
+  transform: scaleX(calc(1 - var(--model-yaw, 0) * 0.18));
+}
+#turntable .views {
+  z-index: 1;
+}
+#turntable .turn-tip,
+#turntable .stage-number,
+#turntable .model-expand {
+  position: absolute;
+  z-index: 2;
+  top: var(--toolbar-y);
+  translate: 0 -50%;
+}
+#turntable .stage-number {
+  left: var(--toolbar-x);
+  pointer-events: none;
+  line-height: 1;
+}
+#turntable .turn-tip {
+  right: calc(var(--toolbar-x) + var(--expand-size) + 13px);
+  pointer-events: none;
+}
+#turntable .model-expand {
+  right: var(--toolbar-x);
+  width: var(--expand-size);
+  height: var(--expand-size);
+  color: #78472f;
+  background: #fffbf2c4;
+  border: 1px solid #fff9f188;
+}
+#turntable .model-expand svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.35;
+}
+#turntable .model-expand:hover {
+  background: #fffefa;
+}
+#turntable .model-tools {
+  display: none;
+}
+#laits-model-dialog {
+  --room-w: calc(100vw - 2 * max(9px, env(safe-area-inset-left), env(safe-area-inset-right)));
+  --room-h: calc(100vh - 2 * max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  --room-h: calc(100dvh - 2 * max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  position: fixed;
+  inset: 0;
+  width: min(var(--room-w), calc(1.34 * var(--room-h)), 1530px);
+  height: min(var(--room-h), calc(1.62 * var(--room-w)), 1260px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border-radius: clamp(24px, 3.7vw, 48px);
+  background: #f9d7c0;
+  color: var(--ink);
+  font-family: var(--font);
+  box-shadow: 0 26px 90px #2b150f54;
+}
+#laits-model-dialog::backdrop {
+  background: rgba(50, 31, 26, 0.69);
+  backdrop-filter: blur(12px);
+}
+#laits-model-dialog #turntable {
+  --toolbar-x: clamp(14px, 3.4vw, 40px);
+  --toolbar-y: clamp(30px, 5dvh, 50px);
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+  border-radius: 0;
+  touch-action: none;
+  outline: none;
+}
+#laits-model-dialog #turntable.pan-mode:not(.holding) {
+  cursor: move;
+}
+#laits-model-dialog #turntable .turn-tip {
+  display: none;
+}
+#laits-model-dialog #turntable .turn-art {
+  inset: calc(var(--toolbar-y) + 26px) 1.4% clamp(68px, 10dvh, 100px);
+}
+#laits-model-dialog #turntable .stage-shadow {
+  width: min(39%, 33dvh);
+}
+#laits-model-dialog #turntable .views {
+  bottom: clamp(14px, 3.1dvh, 36px);
+}
+#laits-model-dialog #turntable .model-tools {
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: var(--toolbar-y);
+  translate: -50% -50%;
+  align-items: center;
+  gap: 2px;
+  cursor: default;
+  border-radius: 40px;
+  padding: 4px;
+  background: #fffaf0cf;
+}
+#turntable .model-tools button {
+  height: 36px;
+  min-width: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 32px;
+  font: 800 14px var(--latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#turntable .model-tools .model-scale {
+  min-width: 53px;
+}
+#turntable .model-tools button:hover:enabled {
+  background: #fff;
+}
+#turntable .model-tools button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+#turntable .model-tools .model-scale:disabled {
+  opacity: 0.95;
+}
+#turntable .model-tools .model-pan[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--cream);
+}
+#turntable .model-tools svg {
+  height: 18px;
+  width: 18px;
+  stroke-width: 2.1;
+}
+@media (max-width: 940px) {
+  #turntable .turn-tip {
+    font-size: 13px;
+    gap: 5px;
+    right: calc(var(--toolbar-x) + var(--expand-size) + 8px);
+  }
+  #turntable .turn-tip svg {
+    width: 21px;
+    height: 20px;
+  }
+  #turntable .stage-number {
+    font-size: 18px;
+  }
+}
+@media (max-width: 460px), (max-height: 500px) {
+  #turntable {
+    --expand-size: 35px;
+  }
+  #turntable .model-expand svg {
+    height: 15px;
+    width: 15px;
+  }
+  #laits-model-dialog #turntable {
+    --toolbar-y: 30px;
+    --toolbar-x: 13px;
+  }
+  #laits-model-dialog #turntable .turn-art {
+    inset: 53px 1.4% 62px;
+  }
+  #laits-model-dialog #turntable .stage-number {
+    font-size: 16px;
+  }
+  #laits-model-dialog #turntable .model-tools {
+    gap: 1px;
+    padding: 3px;
+  }
+  #turntable .model-tools button {
+    height: 33px;
+    min-width: 33px;
+    font-size: 12px;
+  }
+  #turntable .model-tools .model-scale {
+    min-width: 45px;
+  }
+  #turntable .model-tools svg {
+    height: 16px;
+    width: 16px;
+  }
+  #laits-model-dialog #turntable .views {
+    bottom: 11px;
+  }
+  #laits-model-dialog #turntable .views button {
+    padding: 11px 15px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  #turntable .turn-tip {
+    font-size: 12px;
+    gap: 3px;
+  }
+  #turntable .turn-tip svg {
+    width: 18px;
+  }
+  #turntable .views button {
+    padding: 11px 12px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #laits-model-dialog {
+    width: min(var(--room-w), calc(1.8 * var(--room-h)));
+  }
+  #laits-model-dialog #turntable .turn-art {
+    inset: 8px 19% 8px 14%;
+  }
+  #laits-model-dialog #turntable .views {
+    flex-direction: column;
+    left: auto;
+    right: 12px;
+    bottom: 50%;
+    translate: 0 50%;
+    transform: none;
+  }
+  #laits-model-dialog #turntable .views button {
+    padding: 11px;
+    font-size: 13px;
+  }
+  #laits-model-dialog #turntable .model-tools {
+    left: 12px;
+    translate: 0 -50%;
+    flex-direction: column;
+    top: 52%;
+  }
+  #laits-model-dialog #turntable .model-scale {
+    min-width: 42px;
+  }
+  #laits-model-dialog #turntable .stage-number {
+    left: 15px;
+  }
+}
