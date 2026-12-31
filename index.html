@@ -11,12 +11,12 @@
     <title>Laits · 云端画册</title>
     <link rel="icon" href="assets/favicon.png" />
     <link rel="preload" href="assets/cover-land.webp" as="image" media="(min-aspect-ratio: 1/1)" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=chapters1" />
     <link rel="stylesheet" href="viewer.css" />
     <link rel="stylesheet" href="controls.css" />
     <script defer src="collection.js"></script>
     <script defer src="viewer.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?v=chapters1"></script>
     <script defer src="model-data.js"></script>
     <script defer src="software.js"></script>
     <script defer src="renderer.js"></script>
@@ -62,7 +62,6 @@
       <symbol id="i-turn" viewBox="0 0 28 24">
         <path d="M8 7C-4 10 3 17 14 17c12 0 18-7 6-10M10 13l4.5 4-4.5 4" />
       </symbol>
-      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18" /></symbol>
       <symbol id="i-zoom" viewBox="0 0 24 24">
         <circle cx="10" cy="10" r="7.2" />
         <path d="m16 16 5 5M7 10h6m-3-3v6" />
@@ -82,66 +81,30 @@
     </svg>
     <a class="skip" href="#character">跳至角色档案</a>
     <header class="mast">
+      <a class="signature" href="#home" aria-label="Laits · 返回封面">
+        <span>COMING</span><svg aria-hidden="true"><use href="#i-eyes" /></svg><span>TO YOU</span>
+      </a>
+      <nav class="index-links" aria-label="画册章节">
+        <a href="#home" aria-current="location">云端漫游</a>
+        <a href="#character">角色档案</a>
+        <a href="#scenes">场景延展</a>
+        <a href="#motion">动作与表情</a>
+        <a href="#looks">形象延展</a>
+        <a href="#materials">材质延展</a>
+        <a href="#goods">衍生周边</a>
+        <a href="#crossover">跨界联名</a>
+      </nav>
       <button
-        class="index-switch frosted"
+        type="button"
+        class="overview frosted"
+        data-poster
+        aria-label="浏览原作长图"
         aria-haspopup="dialog"
-        aria-controls="directory"
-        aria-label="打开画册目录"
       >
-        <span class="burger"><i></i><i></i></span><span class="menu-name">目录</span>
-      </button>
-      <a class="signature" href="#home" aria-label="返回封面"
-        ><span>COMING</span><svg aria-hidden="true"><use href="#i-eyes" /></svg><span>TO YOU</span></a
-      >
-      <button class="overview frosted" data-poster aria-label="浏览原作长图">
         <svg aria-hidden="true"><use href="#i-grid" /></svg><span>原作长图</span>
       </button>
-      <i class="read-progress"></i>
+      <i class="read-progress" aria-hidden="true"></i>
     </header>
-    <dialog id="directory" aria-label="画册目录">
-      <div class="directory-top">
-        <img
-          class="nav-symbol"
-          loading="eager"
-          width="950"
-          height="425"
-          src="assets/laits.webp"
-          alt="Laits"
-        /><button class="circle close-index" aria-label="关闭目录">
-          <svg aria-hidden="true"><use href="#i-close" /></svg>
-        </button>
-      </div>
-      <nav class="index-links" aria-label="章节">
-        <a href="#home"
-          ><small>01</small><span>云端漫游</span><i>Cover</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg></a
-        ><a href="#character"
-          ><small>02</small><span>角色档案</span><i>Character</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg></a
-        ><a href="#scenes"
-          ><small>03</small><span>场景延展</span><i>Scenes</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg></a
-        ><a href="#motion"
-          ><small>04</small><span>动作与表情</span><i>Motion</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg></a
-        ><a href="#looks"
-          ><small>05</small><span>形象延展</span><i>Series</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg></a
-        ><a href="#materials"
-          ><small>06</small><span>材质延展</span><i>Material</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg></a
-        ><a href="#goods"
-          ><small>07</small><span>衍生周边</span><i>Objects</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg></a
-        ><a href="#crossover"
-          ><small>08</small><span>跨界联名</span><i>Crossover</i
-          ><svg aria-hidden="true"><use href="#i-diag" /></svg
-        ></a>
-      </nav>
-      <button class="index-poster" data-poster>
-        <svg aria-hidden="true"><use href="#i-grid" /></svg> 查看原作长图
-      </button>
-    </dialog>
     <main>
       <section class="hero" id="home" data-slide="0" aria-label="云端画册封面">
         <h1 class="sr-only">Laits</h1>

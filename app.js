@@ -2,10 +2,7 @@
   'use strict';
   const find = (s) => document.querySelector(s),
     all = (s) => [...document.querySelectorAll(s)];
-  const mast = find('.mast'),
-    directory = find('#directory'),
-    opener = find('.index-switch'),
-    menuName = find('.menu-name');
+  const mast = find('.mast');
   const links = all('.index-links a'),
     sections = links.map((a) => find(a.hash));
   const hero = find('.hero'),
@@ -16,7 +13,7 @@
     queued = false;
   function refresh() {
     queued = false;
-    const line = innerHeight * 0.32;
+    const line = Math.max(mast.offsetHeight + 8, innerHeight * 0.32);
     let c = 0;
     sections.forEach((el, i) => {
       if (el.getBoundingClientRect().top <= line) c = i;
@@ -26,7 +23,6 @@
       links.forEach((a, i) =>
         i === c ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'),
       );
-      menuName.textContent = c ? links[c].querySelector('span').textContent : '目录';
     }
     mast.classList.toggle('pinned', scrollY > 80);
     mast.style.setProperty(
@@ -48,22 +44,6 @@
   window.addEventListener('pageshow', queue);
   if ('ResizeObserver' in window) new ResizeObserver(queue).observe(document.body);
   refresh();
-  opener.addEventListener('click', () => {
-    directory.showModal();
-    opener.setAttribute('aria-expanded', 'true');
-  });
-  directory.addEventListener('close', () => opener.setAttribute('aria-expanded', 'false'));
-  directory.addEventListener('click', (e) => {
-    if (e.target.closest('a,button')) {
-      directory.close();
-      return;
-    }
-    if (e.target === directory) {
-      const r = directory.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-        directory.close();
-    }
-  });
   function setCover(n) {
     cover = (n + slides.length) % slides.length;
     hero.dataset.slide = cover;
