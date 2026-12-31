@@ -523,14 +523,15 @@
     watch('.cover-caption, .cover-foot, .end-credits, .interlude, .quote, .sheet-en', 'rise');
     watch('.bio > *', 'rise', 35, 7);
     watch('.banner, .lettering, .cast-word, .model-sheets h3, .end-logo', 'title');
-    watch('#turntable, .anatomy, .identity, .ensemble, .plush, .fabric-details, .apex-art', 'art');
+    watch('#turntable, .anatomy, .identity, .ensemble, .plush, .fabric-details, .apex-art, .legend-stage', 'art');
     watch('.view-shot', 'pop', 55, 4);
     watch('#gallery .art', 'art', 80, 2);
     watch('.motion-frame', 'pop', 65, 5);
-    watch('.moods .art, .legends .art, .objects .art', 'pop', 65, 3);
+    watch('.moods .art, .objects .art', 'pop', 65, 3);
+    watch('.legends button', 'rise', 48, 5);
     watch('.costume', 'strip', 35, 3);
-    watch('.knit, .guide-title', 'pop');
-    watch('.fabric-copy p, .cross-lockup, .legend-copy h3, .concept-note', 'rise');
+    watch('.knit', 'pop');
+    watch('.fabric-copy p, .cross-lockup, .legend-copy, .roster-heading, .concept-note', 'rise');
 
     // The gallery mounts a new set of pictures each time it is expanded.
     find('#other-scenes').addEventListener('click', () => watch('#extra-scenes .art', 'art', 80, 2));

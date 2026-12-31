@@ -11,12 +11,12 @@
     <title>Laits · 云端画册</title>
     <link rel="icon" href="assets/favicon.png" />
     <link rel="preload" href="assets/cover-land.webp" as="image" media="(min-aspect-ratio: 1/1)" />
-    <link rel="stylesheet" href="style.css?v=depth1" />
+    <link rel="stylesheet" href="style.css?v=arena1" />
     <link rel="stylesheet" href="viewer.css" />
     <link rel="stylesheet" href="controls.css" />
-    <script defer src="collection.js"></script>
+    <script defer src="collection.js?v=arena1"></script>
     <script defer src="viewer.js"></script>
-    <script defer src="app.js?v=depth1"></script>
+    <script defer src="app.js?v=arena1"></script>
     <script defer src="model-data.js"></script>
     <script defer src="software.js"></script>
     <script defer src="renderer.js"></script>
@@ -664,53 +664,48 @@
           <div class="objects" id="merch"></div>
         </section>
       </div>
-      <section id="crossover" class="chapter">
-        <div class="wrap">
-          <h2 class="lettering collab-title">
-            <img
-              loading="lazy"
-              width="1511"
-              height="278"
-              src="assets/collab-zh.webp"
-              alt="游戏 IP 跨界联名"
-            />
+      <div class="cross-scene">
+        <section id="crossover" class="chapter" aria-labelledby="cross-title">
+          <h2 class="cross-lockup" id="cross-title">
+            <img loading="lazy" width="872" height="216" src="assets/crossover-logo.webp"
+              alt="Laits × APEX 英雄" />
+            <span class="sr-only">游戏 IP 跨界联名</span>
           </h2>
-          <div class="cross-lockup">
-            <img
-              loading="lazy"
-              width="1050"
-              height="407"
-              src="assets/word-cloud.webp"
-              alt="Laits"
-            /><span>×</span
-            ><img loading="lazy" width="160" height="155" src="assets/apex.webp" alt="" /><b
-              >APEX 英雄</b
-            >
+          <div class="legend-copy" aria-live="polite" aria-atomic="true">
+            <h3><span lang="en"></span><strong></strong></h3>
+            <p></p>
           </div>
-          <div class="joint">
-            <button
-              class="art apex-art"
-              data-gallery="cross"
-              data-index="0"
-              aria-label="放大莱茨狗与 APEX 英雄的跨界概念海报"
-            >
-              <img
-                loading="lazy"
-                width="1125"
-                height="1398"
-                src="assets/legends.webp"
-                alt="莱茨狗与 APEX 英雄的跨界概念海报"
-              />
-            </button>
-            <div class="legend-copy">
-              <h3>传奇联名系列手办</h3>
-              <p class="guide-title">全图鉴</p>
-              <div class="legends" id="legends"></div>
-              <p class="concept-note">角色手办概念设计 · 非官方联名</p>
+          <button class="art legend-stage" data-gallery="cross" data-index="1" aria-haspopup="dialog">
+            <img loading="lazy" width="760" height="1025" src="assets/maggie.webp" alt="疯玛吉" />
+          </button>
+          <button class="art apex-art" data-gallery="cross" data-index="0" aria-haspopup="dialog"
+            aria-label="放大莱茨狗与 APEX 英雄的跨界概念海报">
+            <span class="apex-print">
+              <img loading="lazy" width="1125" height="1398" src="assets/legends.webp"
+                alt="莱茨狗与 APEX 英雄的跨界概念海报" />
+            </span>
+            <span class="apex-caption">联名海报<svg aria-hidden="true"><use href="#i-max" /></svg></span>
+          </button>
+          <div class="roster">
+            <div class="roster-heading">
+              <h3 id="roster-title"><img loading="lazy" width="160" height="155"
+                src="assets/apex.webp" alt="" />传奇手办图鉴</h3>
+              <span class="roster-line" aria-hidden="true"></span>
+              <div class="roster-controls">
+                <button type="button" aria-label="上一款手办" data-pick="-1">
+                  <svg aria-hidden="true"><use href="#i-next" /></svg>
+                </button>
+                <span aria-hidden="true"><b>01</b> / 05</span>
+                <button type="button" aria-label="下一款手办" data-pick="1">
+                  <svg aria-hidden="true"><use href="#i-next" /></svg>
+                </button>
+              </div>
             </div>
+            <div class="legends" id="legends" role="group" aria-labelledby="roster-title"></div>
           </div>
-        </div>
-      </section>
+          <p class="concept-note">角色手办概念设计 · 非官方联名</p>
+        </section>
+      </div>
     </main>
     <footer>
       <button class="farewell" data-gallery="closing" data-index="0" aria-label="放大收尾海报">

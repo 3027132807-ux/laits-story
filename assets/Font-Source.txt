@@ -5,3 +5,11 @@ SHA-256  94EA78C51086B1EA58C1744784B2335DEA2C5EF1C5193B80E02C7D46B8E0283F
 License  SIL Open Font License 1.1, distributed with the site as OFL-Maiyuan.txt
 https://raw.githubusercontent.com/maoken-fonts/KNMaiyuan/main/OFL.txt
 The website uses a WOFF2 subset produced by FontTools. The original font is not bundled.
+
+Anton Regular
+Source  https://github.com/googlefonts/AntonFont
+Font  https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm0K0.ttf
+SHA-256  FD9301F2837C99DF2BE07CC7F0BE66E9470F5354D8FCF1606027C67FCD637A53
+License  SIL Open Font License 1.1, distributed with the site as OFL-Anton.txt
+https://raw.githubusercontent.com/google/fonts/main/ofl/anton/OFL.txt
+The crossover uses the typeface converted to WOFF2 by FontTools.

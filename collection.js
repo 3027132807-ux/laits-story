@@ -91,7 +91,6 @@
   });
 
   const byId = (id) => document.getElementById(id);
-  const names = ['Mad Maggie', 'Wraith', 'Wattson', 'Alter', 'Fuse'];
   function renderCards(host, key, start = 0, end) {
     byId(host).innerHTML = collections[key].items
       .slice(start, end)
@@ -101,14 +100,89 @@
           i,
         ) => `<button class="art" data-gallery="${key}" data-index="${start + i}" aria-label="查看${title}">
       <img src="assets/${file}.webp" alt="${title}" loading="lazy" decoding="async"/>
-      <span>${title}</span>${key === 'cross' ? `<small>${names[i]}</small>` : ''}</button>`,
+      <span>${title}</span></button>`,
       )
       .join('');
   }
   renderCards('gallery', 'scenes', 0, 4);
   renderCards('moods', 'moods');
   renderCards('merch', 'goods');
-  renderCards('legends', 'cross', 1);
+  function setupLegends() {
+    const notes = {
+      maggie: ['Mad Maggie', '尖刺肩甲和蓬松毛领各占一边。两枚细长的红耳坠，从莱茨狗的垂耳下露出来。'],
+      wraith: ['Wraith', '黑发挽成高髻，围巾层层裹住下巴。摊开的小爪里，闪着一簇紫色电光。'],
+      wattson: ['Wattson', '蓝色兜帽给两只垂耳留了位置。橙色夹克鼓鼓的，两只小爪乖乖搭在身前。'],
+      alter: ['Alter', '薄荷绿的发梢间探出两只尖角，玫红色的机械尾巴一直弯到脚边。'],
+      fuse: ['Fuse', '圆鼻子下多了一撇浓胡子。肩上的发射器和胸前的弹带，都缩成了迷你号。'],
+    };
+    const group = byId('legends');
+    const chapter = byId('crossover');
+    const figures = collections.cross.items.slice(1);
+    const stage = chapter.querySelector('.legend-stage');
+    const image = stage.querySelector('img');
+    const copy = chapter.querySelector('.legend-copy');
+    const counter = chapter.querySelector('.roster-controls b');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    group.innerHTML = figures.map(({ file, title }) => `
+      <button type="button" aria-pressed="false" aria-label="${title} ${notes[file][0]}">
+        <span class="legend-portrait"><img src="assets/${file}.webp" alt="" loading="lazy" decoding="async" /></span>
+        <span class="legend-label">${title}<small lang="en">${notes[file][0]}</small></span>
+      </button>`).join('');
+    const buttons = [...group.children];
+    let current = -1;
+    let motion = [];
+    function select(index) {
+      const next = (index + figures.length) % figures.length;
+      if (next === current) return;
+      const { file, title } = figures[next];
+      const [name, text] = notes[file];
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === next)));
+      counter.textContent = String(next + 1).padStart(2, '0');
+      stage.dataset.index = next + 1;
+      stage.setAttribute('aria-label', `放大${title}手办`);
+      image.src = buttons[next].querySelector('img').src;
+      image.alt = title;
+      copy.querySelector('[lang="en"]').textContent = name;
+      copy.querySelector('strong').textContent = title;
+      copy.querySelector('p').textContent = text;
+      motion.forEach((animation) => animation.cancel());
+      if (current !== -1 && !reduce.matches && image.animate) {
+        const timing = { duration: 360, easing: 'cubic-bezier(.2,.74,.28,1)' };
+        motion = [
+          image.animate([{ opacity: 0.35, scale: 0.94 }, { opacity: 1, scale: 1 }], timing),
+          copy.animate([{ opacity: 0.25, translate: '-12px 0' }, { opacity: 1, translate: '0 0' }], timing),
+        ];
+      }
+      current = next;
+    }
+    buttons.forEach((button, i) => button.addEventListener('click', () => select(i)));
+    chapter.querySelectorAll('[data-pick]').forEach((button) => {
+      button.addEventListener('click', () => select(current + Number(button.dataset.pick)));
+    });
+    chapter.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      select(current + (event.key === 'ArrowRight' ? 1 : -1));
+      if (group.contains(event.target)) buttons[current].focus({ preventScroll: true });
+    });
+    let touch = null;
+    stage.addEventListener('touchstart', (event) => {
+      touch = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    stage.addEventListener('touchcancel', () => { touch = null; });
+    stage.addEventListener('touchend', (event) => {
+      if (!touch) return;
+      const dx = event.changedTouches[0].clientX - touch.clientX;
+      const dy = event.changedTouches[0].clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+      if (event.cancelable) event.preventDefault();
+      select(current + (dx < 0 ? 1 : -1));
+    }, { passive: false });
+    select(0);
+  }
+  setupLegends();
   const more = byId('other-scenes');
   more.addEventListener('click', () => {
     const showNext = more.getAttribute('aria-expanded') !== 'true';
