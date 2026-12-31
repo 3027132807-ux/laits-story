@@ -579,7 +579,9 @@ svg {
 }
 .slides,
 .slide,
-.slide picture,
+.cover-frame,
+.cover-depth,
+.cover-frame img,
 .slide:after,
 .gleams {
   position: absolute;
@@ -598,16 +600,61 @@ svg {
 .slide.here {
   opacity: 1;
 }
-.slide img {
+.cover-frame {
+  overflow: hidden;
+  transition: transform 1.1s cubic-bezier(0.2, 0.67, 0.32, 1);
+  transform: scale(1.025);
+}
+.slide.here .cover-frame {
+  transform: none;
+}
+.cover-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 47%;
-  transition: transform 1.1s cubic-bezier(0.2, 0.67, 0.32, 1);
-  transform: scale(1.025);
 }
-.slide.here img {
-  transform: none;
+/* All planes share the same crop. Keep the flat master at rest, while
+   loading, and as a fallback when motion is disabled. */
+.cover-depth {
+  pointer-events: none;
+  opacity: 0;
+}
+.hero.in-motion .cover-depth {
+  opacity: 1;
+}
+.cover-depth img {
+  transform: translate3d(0, calc(var(--travel) * var(--speed)), 0)
+    scale(calc(1 + var(--push) * var(--zoom)));
+}
+.plane-distance {
+  --speed: 0.51;
+  --zoom: 0.042;
+}
+.plane-ground {
+  --speed: 0.27;
+  --zoom: 0.084;
+  transform-origin: 50% 87%;
+}
+.plane-laits {
+  --speed: 0.245;
+  --zoom: 0.115;
+  transform-origin: 50% 58%;
+}
+[data-scene='garden'] .plane-laits {
+  --speed: 0.27;
+  --zoom: 0.115;
+  transform-origin: 50% 87%;
+}
+.plane-near {
+  --speed: 0.018;
+  --zoom: 0.245;
+  transform-origin: 50% 94%;
+}
+.plane-title {
+  --speed: 0.04;
+  --zoom: 0.12;
+  transform-origin: 50% 90%;
 }
 .slide:after {
   content: '';
@@ -616,7 +663,7 @@ svg {
 .slide:first-child:after {
   background: linear-gradient(#84455c1a, transparent 16%, transparent 80%, #f8dac568);
 }
-.slide:first-child picture {
+.slide:first-child .cover-frame {
   bottom: 3%;
   mask-image: linear-gradient(#000 88%, transparent);
 }
@@ -626,6 +673,7 @@ svg {
 .gleams {
   pointer-events: none;
   z-index: -1;
+  transform: translate3d(0, calc(var(--travel, 0px) * -0.12), 0);
 }
 .gleams svg {
   width: clamp(10px, 1.7vw, 28px);
@@ -821,26 +869,32 @@ svg {
     background: url(assets/clouds.webp) 50% 45% / cover no-repeat;
     filter: blur(clamp(18px, 2vw, 44px));
   }
-  .slide:first-child img {
-    object-fit: contain;
+  .slide:first-child .cover-frame {
     mask-image: linear-gradient(
       to right,
       transparent calc(50% - min(84svh, 1050px)),
       #000 calc(50% - min(72svh, 900px)),
       #000 calc(50% + min(72svh, 900px)),
       transparent calc(50% + min(84svh, 1050px))
-    );
+    ), linear-gradient(#000 88%, transparent);
+    mask-composite: intersect;
+  }
+  .slide:first-child img {
+    object-fit: contain;
   }
 }
 @media (max-aspect-ratio: 19/25) {
-  .slide:first-child picture {
-    bottom: 0;
-    mask-image: none;
+  .plane-title {
+    --speed: 0.15;
+    transform-origin: 50% 76%;
+  }
+  .slide:first-child .cover-frame {
+    bottom: auto;
+    height: min(92%, 176vw);
+    mask-image: linear-gradient(#000 86%, transparent);
   }
   .slide:first-child img {
     object-position: center 54%;
-    height: min(92%, 176vw);
-    mask-image: linear-gradient(#000 86%, transparent);
   }
   .cover-caption {
     bottom: 13.4%;
@@ -2493,7 +2547,7 @@ footer {
   }
 }
 @media (max-width: 720px) and (min-aspect-ratio: 761/1000) {
-  .slide:first-child picture {
+  .slide:first-child .cover-frame {
     bottom: 9%;
   }
   .cover-caption {
@@ -2549,7 +2603,7 @@ footer {
   }
 }
 @media (max-height: 580px) and (orientation: landscape) {
-  .slide:first-child picture {
+  .slide:first-child .cover-frame {
     bottom: 4%;
   }
   .hero {
@@ -2582,6 +2636,9 @@ footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cover-depth {
+    display: none;
+  }
   *,
   *:before,
   *:after {

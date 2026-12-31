@@ -11,12 +11,12 @@
     <title>Laits · 云端画册</title>
     <link rel="icon" href="assets/favicon.png" />
     <link rel="preload" href="assets/cover-land.webp" as="image" media="(min-aspect-ratio: 1/1)" />
-    <link rel="stylesheet" href="style.css?v=brand1" />
+    <link rel="stylesheet" href="style.css?v=depth1" />
     <link rel="stylesheet" href="viewer.css" />
     <link rel="stylesheet" href="controls.css" />
     <script defer src="collection.js"></script>
     <script defer src="viewer.js"></script>
-    <script defer src="app.js?v=entry1"></script>
+    <script defer src="app.js?v=depth1"></script>
     <script defer src="model-data.js"></script>
     <script defer src="software.js"></script>
     <script defer src="renderer.js"></script>
@@ -241,17 +241,23 @@
       <section class="hero" id="home" data-slide="0" aria-label="云端画册封面">
         <h1 class="sr-only">Laits</h1>
         <div class="slides" aria-hidden="true">
-          <div class="slide here">
-            <picture
-              ><source media="(max-aspect-ratio: 19/25)" srcset="assets/cover-tall.webp" />
-              <img fetchpriority="high" src="assets/cover-land.webp" alt=""
-            /></picture>
+          <div class="slide here" data-scene="sky">
+            <div class="cover-frame">
+              <picture>
+                <source media="(max-aspect-ratio: 19/25)" srcset="assets/cover-tall.webp" />
+                <img fetchpriority="high" src="assets/cover-land.webp" alt="" />
+              </picture>
+            </div>
           </div>
-          <div class="slide">
-            <img loading="eager" width="1980" height="1114" src="assets/flower-field.webp" alt="" />
+          <div class="slide" data-scene="garden">
+            <div class="cover-frame">
+              <img loading="eager" width="1980" height="1114" src="assets/flower-field.webp" alt="" />
+            </div>
           </div>
-          <div class="slide">
-            <img loading="eager" width="1672" height="941" src="assets/golden-hour.webp" alt="" />
+          <div class="slide" data-scene="sunset">
+            <div class="cover-frame">
+              <img loading="eager" width="1672" height="941" src="assets/golden-hour.webp" alt="" />
+            </div>
           </div>
         </div>
         <div class="gleams" aria-hidden="true">

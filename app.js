@@ -282,15 +282,79 @@
     clearTimeout(releaseTimer);
     queue();
   }
+  function setupCoverCamera() {
+    const portrait = matchMedia('(max-aspect-ratio: 19/25)');
+    const requests = new WeakMap();
+    const art = ['distance', 'ground', 'laits', 'near'];
+    const clouds = ['distance', 'laits', 'near', 'title'];
+    let previous = -1;
+
+    // Load a scene only when selected. Swap all four planes together so a
+    // slow request can never reveal an empty backdrop or a second mascot.
+    function prepare() {
+      if (reduced.matches || !HTMLImageElement.prototype.decode) return;
+      const slide = slides[cover];
+      const sky = slide.dataset.scene === 'sky';
+      const key = sky && portrait.matches ? 'sky-tall' : slide.dataset.scene;
+      if (requests.get(slide)?.key === key) return;
+      // Distinguish two requests for the same crop after a rapid rotation.
+      const request = { key };
+      requests.set(slide, request);
+      const frame = slide.querySelector('.cover-frame');
+      frame.querySelector('.cover-depth')?.remove();
+      const stack = document.createElement('div');
+      stack.className = 'cover-depth';
+      const ready = (sky ? clouds : art).map((layer) => {
+        const img = new Image();
+        img.className = `plane-${layer}`;
+        img.alt = '';
+        img.decoding = 'async';
+        img.src = `assets/depth/${key}-${layer}.webp`;
+        stack.append(img);
+        return img.decode();
+      });
+      Promise.all(ready).then(() => {
+        if (requests.get(slide) !== request) return;
+        frame.append(stack);
+        if (slide === slides[cover] && hero.classList.contains('in-motion') && !reduced.matches)
+          stack.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+      }).catch(() => {
+        if (requests.get(slide) === request) requests.delete(slide);
+      });
+    }
+
+    function update({ top, height }) {
+      const offset = reduced.matches ? 0 : Math.max(0, Math.min(-top, height));
+      // Ease off as the cover leaves the screen. Every pose is a function
+      // of scroll position, including on reverse scroll and deep links.
+      const progress = offset / height;
+      const push = progress * (1 - 0.42 * progress);
+      const travel = height * push;
+      if (travel === previous) return;
+      previous = travel;
+      hero.style.setProperty('--travel', `${travel}px`);
+      hero.style.setProperty('--push', push);
+      hero.classList.toggle('in-motion', offset > 0);
+    }
+    portrait.addEventListener?.('change', prepare);
+    reduced.addEventListener?.('change', () => {
+      prepare();
+      queue();
+    });
+    prepare();
+    return { prepare, update };
+  }
   function refresh() {
     queued = false;
     const barBottom = mast.getBoundingClientRect().bottom;
     const line = Math.max(barBottom + 8, innerHeight * 0.32);
     let c = 0;
-    sections.forEach((el, i) => {
-      if (el.getBoundingClientRect().top <= line) c = i;
-    });
+    const coverBounds = hero.getBoundingClientRect();
+    for (let i = 1; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= line) c = i;
+    }
     entrances?.(barBottom, sections[destination]);
+    camera.update(coverBounds);
     if (c === destination) {
       destination = null;
       clearTimeout(releaseTimer);
@@ -370,6 +434,7 @@
     new ResizeObserver(queue).observe(document.body);
   }
   document.fonts?.ready.then(resizeGlass);
+  const camera = setupCoverCamera();
   const entrances = setupEntrances();
   if (location.hash) followChapter(location.hash);
   refresh();
@@ -377,6 +442,7 @@
   function setCover(n) {
     cover = (n + slides.length) % slides.length;
     hero.dataset.slide = cover;
+    camera.prepare();
     slides.forEach((el, i) => el.classList.toggle('here', i === cover));
     dots.forEach((el, i) => el.setAttribute('aria-pressed', String(i === cover)));
     find('.cover-caption').setAttribute('data-cover', dots[cover].getAttribute('aria-label'));
