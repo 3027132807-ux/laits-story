@@ -288,7 +288,6 @@ svg {
   opacity: 0.9;
 }
 /* Keep the white lettering legible as the lens passes over clouds. */
-.mast .signature,
 .mast .index-links a,
 .mast .overview {
   color: #fff;
@@ -297,7 +296,6 @@ svg {
     0 0 5px #5d302452,
     0 1px 10px #62322129;
 }
-.mast .signature svg,
 .mast .overview svg {
   filter: drop-shadow(0 1px 1px #492418a3) drop-shadow(0 0 3px #5d30248a);
 }
@@ -348,20 +346,26 @@ svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 0.2em;
+  padding: 3px 0 3px 4px;
   min-height: 42px;
-  font: 900 clamp(12px, 1.02vw, 17px) / 1 var(--latin);
-  letter-spacing: 0.015em;
-  -webkit-text-stroke: 0.035em;
-  white-space: nowrap;
+  font-size: clamp(32px, 2.65vw, 40px);
+  color: #fff;
 }
-.signature svg {
-  width: 2.36em;
-  height: 1.82em;
+.signature-face {
+  width: 1.3em;
+  filter: drop-shadow(0 1px 2px #75453232);
   transition: transform 0.38s;
 }
-.signature:hover svg {
-  transform: rotate(-11deg);
+.signature-logo {
+  width: auto;
+  height: 1em;
+  filter: drop-shadow(0 1px 1px #6535245c) drop-shadow(0 1px 3px #75453242);
+}
+@media (hover: hover) {
+  .signature:hover .signature-face {
+    transform: rotate(-11deg);
+  }
 }
 .index-links {
   display: grid;
@@ -424,13 +428,11 @@ svg {
   .mast {
     column-gap: 1.6vw;
   }
-  .signature span,
   .overview span {
     display: none;
   }
-  .signature svg {
-    width: 36px;
-    height: 29px;
+  .signature {
+    font-size: clamp(23px, 3.4vw, 32px);
   }
   .overview {
     width: 40px;
@@ -465,9 +467,8 @@ svg {
   .mast.pinned {
     transform: translateY(-2px);
   }
-  .signature svg {
-    width: clamp(29px, 8vw, 40px);
-    height: 29px;
+  .signature {
+    font-size: clamp(22px, 4.6vw, 30px);
   }
   .overview {
     width: 34px;
@@ -481,14 +482,21 @@ svg {
     font-size: clamp(14px, 3.6vw, 16px);
   }
 }
+@media (max-width: 480px) {
+  .signature {
+    flex-direction: column;
+    gap: 1px;
+    font-size: clamp(16px, 4.8vw, 22px);
+  }
+  .signature-face {
+    width: 1.8em;
+  }
+}
 @media (max-width: 378px) {
   .mast {
     --edge: 1.3vw;
     padding-inline: 1.2vw;
     column-gap: 1vw;
-  }
-  .signature svg {
-    width: 7.7vw;
   }
   .overview {
     width: 9.35vw;
@@ -520,8 +528,13 @@ svg {
     padding-inline: 1.1vw;
     column-gap: 0.75vw;
   }
-  .signature svg {
-    width: 27px;
+  .signature {
+    flex-direction: column;
+    gap: 0;
+    font-size: 2.17vw;
+  }
+  .signature-face {
+    width: 1.8em;
   }
   .index-links {
     grid-template-columns: repeat(3, 1fr) 1.2fr repeat(4, 1fr);
@@ -1165,7 +1178,6 @@ svg {
   opacity: 0.8;
 }
 .quote svg,
-.signature svg,
 .end-credits svg,
 .eyeline svg {
   stroke: none;
