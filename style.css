@@ -287,26 +287,19 @@ svg {
 .drop-flare {
   opacity: 0.9;
 }
-/* A local halo preserves contrast without tinting the entire lens. */
+/* Keep the white lettering legible as the lens passes over clouds. */
 .mast .signature,
 .mast .index-links a,
 .mast .overview {
+  color: #fff;
   text-shadow:
-    0 0 2px #fff8f2e0,
-    0 1px 6px #fff6efb3;
+    0 1px 2px #492418b3,
+    0 0 5px #5d30249c,
+    0 1px 10px #62322161;
 }
-.pinned .index-links a,
-.pinned .signature,
-.pinned .overview {
-  text-shadow:
-    0 0 1px #fffaf5,
-    0 0 3px #fffaf3,
-    0 0 6px #fff8f0,
-    0 0 12px #fff6e7;
-}
-.pinned .signature svg,
-.pinned .overview svg {
-  filter: drop-shadow(0 0 2px #fff9f2) drop-shadow(0 0 4px #fff9f2cc);
+.mast .signature svg,
+.mast .overview svg {
+  filter: drop-shadow(0 1px 1px #492418a3) drop-shadow(0 0 3px #5d30248a);
 }
 .signature,
 .index-links,
@@ -357,7 +350,6 @@ svg {
   justify-content: center;
   gap: 7px;
   min-height: 42px;
-  color: #653c2b;
   font: 900 clamp(12px, 1.02vw, 17px) / 1 var(--latin);
   letter-spacing: 0.015em;
   -webkit-text-stroke: 0.035em;
@@ -383,21 +375,19 @@ svg {
   min-height: 46px;
   border-radius: 100px;
   outline-offset: -2px;
-  color: #503124;
   font-size: clamp(15px, 1.19vw, 19px);
   letter-spacing: 0.025em;
   line-height: 1.15;
   white-space: nowrap;
 
-  transition: color 0.2s;
-}
-.index-links a[aria-current],
-.index-links a:focus-visible {
-  color: #963b19;
+  transition: text-shadow 0.2s;
 }
 @media (hover: hover) {
-  .index-links a:hover {
-    color: #aa4927;
+  .mast .index-links a:hover {
+    text-shadow:
+      0 1px 2px #492418d9,
+      0 0 5px #5d3024bf,
+      0 1px 10px #6232218c;
   }
 }
 .read-progress {
