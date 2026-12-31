@@ -167,6 +167,7 @@
       if (group.contains(event.target)) buttons[current].focus({ preventScroll: true });
     });
     let touch = null;
+    let lastSwipe = -Infinity;
     stage.addEventListener('touchstart', (event) => {
       touch = event.touches.length === 1 ? event.touches[0] : null;
     }, { passive: true });
@@ -178,7 +179,26 @@
       touch = null;
       if (Math.abs(dx) < 42 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
       if (event.cancelable) event.preventDefault();
+      lastSwipe = event.timeStamp;
       select(current + (dx < 0 ? 1 : -1));
+    }, { passive: false });
+    // Some touch browsers suppress the first native click immediately after a fling.
+    // Handle only a stationary tap in that window and leave vertical scrolling alone.
+    const roster = chapter.querySelector('.roster');
+    let tap = null;
+    roster.addEventListener('touchstart', (event) => {
+      tap = event.timeStamp - lastSwipe < 450 && event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    roster.addEventListener('touchcancel', () => { tap = null; });
+    roster.addEventListener('touchend', (event) => {
+      const start = tap;
+      tap = null;
+      const button = event.target.closest('button');
+      if (!start || !button || !event.cancelable) return;
+      const end = event.changedTouches[0];
+      if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 10) return;
+      event.preventDefault();
+      button.click();
     }, { passive: false });
     select(0);
   }
