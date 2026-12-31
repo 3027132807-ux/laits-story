@@ -11,10 +11,10 @@
     <title>Laits · 云端画册</title>
     <link rel="icon" href="assets/favicon.png" />
     <link rel="preload" href="assets/cover-land.webp" as="image" media="(min-aspect-ratio: 1/1)" />
-    <link rel="stylesheet" href="style.css?v=arena1" />
+    <link rel="stylesheet" href="style.css?v=banner1" />
     <link rel="stylesheet" href="viewer.css" />
     <link rel="stylesheet" href="controls.css" />
-    <script defer src="collection.js?v=arena2"></script>
+    <script defer src="collection.js?v=banner1"></script>
     <script defer src="viewer.js"></script>
     <script defer src="app.js?v=arena1"></script>
     <script defer src="model-data.js"></script>
@@ -52,6 +52,46 @@
       <symbol id="i-diag" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
       <symbol id="i-max" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-7 7M3 14v7h7m-7 0 7-7" /></symbol>
+      <!-- Shared vector plates keep the roster legible at every screen density. -->
+      <defs>
+        <linearGradient id="plate-light" x2="1" y2=".32">
+          <stop stop-color="#fff" stop-opacity=".21" />
+          <stop offset=".52" stop-color="#fff" stop-opacity="0" />
+          <stop offset="1" stop-color="#000" stop-opacity=".19" />
+        </linearGradient>
+        <linearGradient id="plate-sheen" x2="1" y2="0">
+          <stop stop-color="#1d0539" stop-opacity=".52" />
+          <stop offset="1" stop-color="#fff" stop-opacity=".075" />
+        </linearGradient>
+        <pattern id="plate-mesh" patternUnits="userSpaceOnUse" width="9" height="9">
+          <circle cx="2" cy="2" r="0.95" fill="#fff" stroke="none" />
+          <circle cx="6.5" cy="6.5" r="0.95" fill="#fff" stroke="none" />
+        </pattern>
+      </defs>
+      <symbol id="legend-plate" viewBox="0 0 400 150" preserveAspectRatio="none">
+        <path fill="var(--rim)" d="M25 49H359L399 126 387 148H73Z" />
+        <path fill="var(--panel)" d="M29 51H356L394 126 384 145H77Z" />
+        <path fill="url(#plate-light)" d="M29 51H356L394 126 384 145H77Z" />
+        <path fill="url(#plate-mesh)" opacity=".15" d="M275 54H356L392 126 382 143H322Z" />
+        <path fill="var(--metal)" d="M36 62 80 148H72L30 62ZM382 144 393 126 377 94 382 94 399 126 387 148H350L347 144Z" />
+        <path fill="var(--rim)" d="M267 3H343L371 45 365 55H279Z" />
+        <path fill="var(--slots)" d="M271 5H304L333 52H300ZM307 5H342L368 45 364 52H336Z" />
+        <path d="m296 21 13 13m-13 0 13-13m39 0-13 13m0-13 13 13"
+          stroke="var(--rim)" stroke-width="4" opacity=".43" />
+        <path fill="var(--edge)" d="M37 10H217L222 3H268L299 54H36Z" />
+        <path fill="var(--band)" d="M38 13H271L293 51H38Z" />
+        <path fill="url(#plate-sheen)" d="M38 13H271L293 51H38Z" />
+        <path fill="var(--edge)" d="M7 10H57L66 23 36 77H25L0 22Z" />
+        <path fill="var(--slots)" d="M9 13H55L62 23 34 74H27L4 22Z" />
+        <path fill="var(--edge)" d="M164 104H332L339 115H164Z" />
+        <path fill="var(--energy)" d="M166 106H202L207 113H166ZM206 106H245L250 113H211ZM249 106H288L293 113H254ZM292 106H331L335 113H297Z" />
+        <path fill="var(--rail)" d="M164 121H373L378 130 375 135H164Z" />
+      </symbol>
+      <symbol id="legend-pin" viewBox="0 0 50 52">
+        <path fill="var(--metal)" d="M4 1H40L49 13 28 51H17L0 15Z" />
+        <path fill="#1a1821" d="M6 3H39L46 13 27 49H18L2 15Z" />
+        <path fill="currentColor" d="m11 15 8 5 5-9 5 9 8-5-4 15H15Zm5 17h16v3H16Z" />
+      </symbol>
       <symbol id="i-spark" viewBox="0 0 32 36">
         <path
           d="M15 1.3c.2-1.3 1.8-1.3 2 0 1.5 10.2 4.4 14.1 13.7 15.9 1.2.2 1.2 1.6 0 1.9C21.6 20.9 18.5 25 17 34.6c-.2 1.4-1.8 1.4-2 0C13.5 24.9 10.1 21 1.3 19c-1.2-.3-1.2-1.6 0-1.9C10.3 15.1 13.4 11.3 15 1.3Z"
@@ -684,6 +724,29 @@
               <img loading="lazy" width="1125" height="1398" src="assets/legends.webp"
                 alt="莱茨狗与 APEX 英雄的跨界概念海报" />
             </span>
+            <svg class="apex-rail" aria-hidden="true" viewBox="0 0 400 32">
+              <defs>
+                <linearGradient id="steel" x2="0" y2="1">
+                  <stop stop-color="#211a19" />
+                  <stop offset=".17" stop-color="#d1a575" />
+                  <stop offset=".31" stop-color="#715849" />
+                  <stop offset=".6" stop-color="#302a2a" />
+                  <stop offset=".95" stop-color="#17161a" />
+                </linearGradient>
+                <g id="apex-clamp">
+                  <path fill="#1e1c1c" d="M0 4 5 0H27L32 4V25L27 31H5L0 25Z" />
+                  <path fill="#624b3a" d="M2 6 6 2H26L30 6V21H2Z" />
+                  <path fill="#382f2a" d="M4 8H28V24L25 28H7L4 24Z" />
+                  <path fill="#bc8e59" d="M3 7 6 3H26L29 7Z" />
+                  <circle cx="16" cy="17" r="5" fill="#141419" />
+                  <circle cx="16" cy="16" r="3.6" fill="#a58a69" />
+                </g>
+              </defs>
+              <path fill="url(#steel)" d="M1 10H399V23H1Z" />
+              <path fill="#281f1d" d="M0 8H8V25H0ZM392 8H400V25H392Z" />
+              <use href="#apex-clamp" x="31" />
+              <use href="#apex-clamp" x="337" />
+            </svg>
             <span class="apex-caption">联名海报<svg aria-hidden="true"><use href="#i-max" /></svg></span>
           </button>
           <div class="roster">

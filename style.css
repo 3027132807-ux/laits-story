@@ -1829,42 +1829,115 @@ svg {
   transform-origin: center bottom;
   filter: drop-shadow(0 9px 6px #27150e55) drop-shadow(0 -2px 2px #ffe9be5e);
 }
+/* The poster hangs from the same skyline as the canyon banners. */
 .apex-art {
   grid-area: poster;
   place-self: center end;
-  width: min(79%, calc(var(--arena) * 0.59));
-  margin-right: 4%;
-  transform: rotate(4deg);
-  transition: transform 0.35s;
-  box-shadow: 0 18px 42px #07090f73;
+  width: min(80%, calc(var(--arena) * 0.635));
+  aspect-ratio: 0.718;
+  margin-right: 6%;
+  filter: drop-shadow(3px 12px 12px #1c110f66);
 }
-.apex-art::before {
+.apex-art::before,
+.apex-art::after {
   content: '';
   position: absolute;
-  inset: 4% -4% -3% 8%;
-  background: #c52f22;
-  transform: rotate(2deg);
-  z-index: -1;
+  bottom: 99%;
+  height: max(240px, 60%);
+  width: 1.75%;
+  transform-origin: center bottom;
+  background: linear-gradient(90deg, #1b1718, #8e694c 21%, #443932 40%, #1c1b20 76%);
+  pointer-events: none;
+}
+.apex-art::before {
+  left: 6.7%;
+  transform: rotate(-8deg);
+}
+.apex-art::after {
+  right: 6.7%;
+  transform: rotate(8deg);
+}
+.apex-rail {
+  position: absolute;
+  z-index: 2;
+  top: -2.7%;
+  left: -5.5%;
+  width: 111%;
+  height: auto;
+  stroke: none;
+  pointer-events: none;
 }
 .apex-print {
-  display: block;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border: clamp(3px, 0.29vw, 6px) solid var(--paper);
-  border-bottom: none;
+  background: #682823;
+  /* A frayed, uneven hem. The gallery still opens the entire original print. */
+  clip-path: polygon(
+    0 0, 100% 0, 99.7% 28%, 100% 51%, 99.4% 83%, 99.7% 93%, 98.6% 91%, 98% 95%,
+    96.2% 94%, 95% 97%, 94.6% 92%, 93.9% 96%, 92% 94.5%, 89% 95%, 88% 94.4%,
+    81.4% 94%, 80.7% 91.6%, 80.3% 94.6%, 78.3% 94.1%, 75% 96%, 70% 96.5%, 69% 95%,
+    67.9% 97%, 65.1% 96.8%, 64% 97.3%, 58% 97.2%, 57.3% 94.2%, 56.7% 98%,
+    50.4% 98.4%, 48% 98%, 46% 100%, 45% 99%, 42% 99%, 41% 98.1%, 39.9% 98.6%,
+    31% 96.4%, 29% 97.6%, 27.1% 96.9%, 26.7% 91%, 25.9% 97.4%, 23% 95%, 20% 95.5%,
+    19% 96.4%, 15% 95%, 12% 95.2%, 11.6% 96.1%, 10% 95.4%, 9.5% 93%, 9% 94%,
+    7% 93%, 6% 94%, 4.6% 92.5%, 3.5% 93.5%, 2.1% 90%, 1.8% 95%, 0 93%, 0.55% 60%, 0 31%
+  );
+}
+.apex-print img {
+  filter: sepia(0.16) saturate(0.94) contrast(0.98);
+  transition: filter 0.35s;
+}
+.apex-print::before,
+.apex-print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.apex-print::before {
+  background:
+    linear-gradient(0deg, #591911, #8d2a20 7%, #251817 12%, #1d141486 16%, transparent 25%),
+    linear-gradient(103deg, #edc69852, transparent 46%, #4e2d2985),
+    linear-gradient(180deg, #1b1413af, transparent 7%);
+}
+.apex-print::after {
+  background:
+    repeating-linear-gradient(0deg, #36150c15 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, #ffe7bb11 0 1px, transparent 1px 2px),
+    radial-gradient(ellipse 12% 75% at 10% 0, #231713aa, transparent 85%),
+    radial-gradient(ellipse 8% 80% at 91% 0, #39251ea1, transparent 82%),
+    linear-gradient(94deg, #422723 0%, #c8a084 5%, #533532 10%, #9f8b7e 16%, #776862 26%,
+      #96877f 45%, #61524d 66%, #988576 78%, #65514b 88%, #ae9788 95%, #403838);
+  mix-blend-mode: overlay;
+  opacity: 0.76;
 }
 .apex-caption {
+  position: absolute;
+  inset: auto 7.5% 12% 8%;
   display: flex;
-  background: var(--paper);
   align-items: center;
-  justify-content: space-between;
-  padding: 0.59em 0.84em;
-  color: var(--ground);
-  font: 700 clamp(13px, 1.08vw, 21px) / 1.5 var(--sans);
-  letter-spacing: 0.1em;
+  gap: 0.9em;
+  color: var(--paper);
+  font: 700 clamp(13px, 1.05vw, 21px) / 1.4 var(--sans);
+  text-shadow: 0 1px 5px #130b0a;
+  letter-spacing: 0.16em;
+  z-index: 2;
+}
+.apex-caption::before {
+  content: '';
+  order: 1;
+  height: 1px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.58;
 }
 .apex-caption svg {
+  order: 2;
   stroke-linecap: square;
   stroke-linejoin: miter;
+  transition: transform 0.3s;
 }
 .roster {
   grid-area: roster;
@@ -1930,66 +2003,122 @@ svg {
 .legends {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(7px, 0.85vw, 20px);
-  margin-inline: 0.85%;
+  gap: clamp(8px, 0.83vw, 20px);
 }
 .legends button {
+  --panel: #303038;
+  --rim: #887e78;
+  --metal: #a68a68;
+  --slots: #3d3842;
+  --band: #734399;
+  --edge: #ad72d2;
+  --energy: #77488e;
+  --rail: #e4e1dc;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 2.63;
+  min-height: 74px;
+  color: white;
+  text-align: left;
+  transition: transform 0.25s ease-out;
+}
+.legends button > * {
+  position: absolute;
+  pointer-events: none;
+}
+.legend-plate {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+  transition: filter 0.25s;
+}
+.legend-id,
+.legend-name,
+.legend-label {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  transform: skewX(-10deg);
-  background: linear-gradient(110deg, #555e65, #252d34 74%);
-  height: clamp(76px, min(8.6vw, 14.5svh), 178px);
-  color: var(--paper);
+  white-space: nowrap;
+  line-height: 1;
+  text-shadow: 0 1px 2px #170c2080;
 }
-.legends button::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border: 1px solid #fefaf349;
+.legend-id {
+  top: 7%;
+  left: 1.4%;
+  width: 13.4%;
+  height: 36%;
+  justify-content: center;
+  font: 800 max(17px, 9.7cqw) / 1 Bahnschrift, Arial, sans-serif;
+}
+.legend-name {
+  top: 8%;
+  left: 20%;
+  height: 27%;
+  font-weight: 700;
+  font-size: max(13px, 7.15cqw);
+  letter-spacing: 0.09em;
 }
 .legend-portrait {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -4%;
-  width: 59%;
-  transform: skewX(10deg);
+  inset: 36% 60% 3.5% 8%;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 35% 100%);
 }
 .legend-portrait img {
-  position: absolute;
-  top: 4%;
-  left: 0;
-  height: 142%;
-  object-fit: contain;
-  object-position: center top;
+  width: 94%;
+  margin-left: 6%;
+  filter: drop-shadow(2px 1px 2px #0d0b17b0);
   transition: transform 0.32s;
 }
-.legend-label {
-  position: relative;
-  transform: skewX(10deg);
-  width: 47%;
-  font: 700 clamp(15px, 1.36vw, 30px) / 1.3 var(--sans);
-  letter-spacing: 0.04em;
+.legend-pin {
+  top: 36%;
+  left: 8.5%;
+  width: 11.5%;
+  height: 33%;
+  color: #b5a68d;
+  stroke: none;
 }
-.legend-label small {
-  display: block;
-  margin-top: 0.45em;
-  font: 400 clamp(10px, 0.85vw, 19px) / 1.3 var(--display);
+.legend-label {
+  top: 38%;
+  left: 41%;
+  height: 30%;
+  font: 400 max(11px, 5.56cqw) / 1 var(--display);
   text-transform: uppercase;
-  letter-spacing: 0.065em;
-  opacity: 0.8;
+  letter-spacing: 0.075em;
+  color: #fcf9f5;
 }
 .legends [aria-pressed="true"] {
-  background: linear-gradient(110deg, #fd5b37, #c62018 76%);
+  --panel: #655344;
+  --rim: #f2dfb5;
+  --metal: #ffbd4a;
+  --slots: #776353;
+  --band: #c03bfb;
+  --edge: #df88ff;
+  --energy: #c328f6;
+  --rail: #fff;
 }
-.legends [aria-pressed="true"]::before {
-  border: 2px solid var(--paper);
-  box-shadow: inset 0 -4px var(--paper);
+.legends [aria-pressed="true"] .legend-plate {
+  filter: drop-shadow(0 0 0.22em #d052fd60);
+}
+.legends [aria-pressed="true"] .legend-pin {
+  color: #ffd174;
+}
+.legends [aria-pressed="true"]::after {
+  content: '';
+  position: absolute;
+  top: 69.4%;
+  left: 41%;
+  width: 44%;
+  height: 7.3%;
+  clip-path: polygon(0 0, 96% 0, 100% 100%, 0 100%);
+  background: linear-gradient(110deg, transparent 35%, #fff9 48%, transparent 60%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 110% 0;
+  animation: charge-shield 0.52s ease-out;
+}
+@keyframes charge-shield {
+  to { background-position: -10% 0; }
 }
 .concept-note {
   grid-area: note;
@@ -2003,14 +2132,19 @@ svg {
   .legend-stage:hover img {
     transform: scale(1.035);
   }
-  .apex-art:hover {
-    transform: rotate(0deg) scale(1.045);
+  .apex-art:hover .apex-print img {
+    filter: sepia(0.06) saturate(1) brightness(1.07);
+  }
+  .apex-art:hover .apex-caption svg {
+    transform: scale(1.19);
   }
   .roster-controls button:hover {
     background: #c42f23;
   }
-  .legends button:hover::before {
-    border-color: var(--paper);
+  .legends button:hover {
+    transform: translateY(-4px);
+    --edge: #efb1ff;
+    --energy: #bc5ae9;
   }
   .legends button:hover img {
     transform: translateY(-1%) scale(1.075);
@@ -2023,9 +2157,6 @@ svg {
   .legend-copy p {
     font-size: 13px;
     letter-spacing: 0;
-  }
-  .legend-label small {
-    letter-spacing: 0.01em;
   }
 }
 @media (max-width: 900px) {
@@ -2048,6 +2179,16 @@ svg {
       linear-gradient(90deg, #090f17c9 3%, #0b131ea8 33%, transparent 60%, #10151a52),
       url(assets/canyon.webp) 33% bottom / cover no-repeat;
   }
+  .cross-scene::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: min(148vw, 685px);
+    z-index: -1;
+    background:
+      linear-gradient(180deg, var(--ground) 2%, #10151a77 41%, #10151a66 64%, var(--ground) 96%),
+      url(assets/canyon.webp) right bottom / cover no-repeat;
+  }
   .legend-copy h3 span {
     font-size: 7.2vw;
   }
@@ -2056,42 +2197,26 @@ svg {
   }
   .apex-art {
     justify-self: center;
-    margin: 56px 0 20px;
-    width: min(79%, 360px);
-    transform: rotate(2deg);
+    margin: 62px 0 4px;
+    width: min(78%, 360px);
+  }
+  .apex-art::before,
+  .apex-art::after {
+    height: 50px;
+    mask-image: linear-gradient(transparent, #000 55%);
   }
   .concept-note {
     justify-self: center;
   }
-  .legends button {
-    height: clamp(92px, 15.5vw, 134px);
-    align-items: end;
-  }
   .legends {
-    margin-inline: 1.6%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px 1.5%;
   }
-  .legend-portrait {
-    left: -2%;
-    width: 100%;
+  .legends button {
+    grid-column: span 2;
   }
-  .legend-portrait img {
-    height: 116%;
-  }
-  .legend-label {
-    display: block;
-    width: 100%;
-    padding: 0.47em 0;
-    transform: none;
-    background: #171e24;
-  }
-  .legends [aria-pressed="true"] .legend-label {
-    background: #bb251b;
-  }
-  .legends [aria-pressed="true"]::before {
-    box-shadow: none;
-  }
-  .legend-label small {
-    display: none;
+  .legends button:nth-child(4) {
+    grid-column: 2 / span 2;
   }
 }
 @media (max-width: 700px) {
@@ -2156,28 +2281,24 @@ svg {
   .roster-controls button {
     width: 36px;
   }
+  .apex-art {
+    margin-top: 52px;
+  }
+}
+@media (max-width: 575px) {
   .legends {
-    gap: 5px;
-    margin-inline: 1.35%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 2.5%;
   }
   .legends button {
-    height: clamp(74px, 22vw, 120px);
-    transform: skewX(-6deg);
+    min-height: 60px;
+    aspect-ratio: 2.86;
   }
-  .legend-portrait {
-    width: 118%;
-    left: -12%;
-    transform: skewX(6deg);
+  .legends button:nth-child(4) {
+    grid-column: span 2;
   }
-  .legend-portrait img {
-    height: 124%;
-  }
-  .legend-label {
-    font-size: clamp(12px, 3.35vw, 16px);
-    letter-spacing: 0;
-  }
-  .apex-art {
-    margin-top: 44px;
+  .legends button:last-child {
+    grid-column: 2 / span 2;
   }
 }
 @media (orientation: landscape) and (max-height: 580px) {

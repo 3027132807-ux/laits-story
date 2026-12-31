@@ -123,10 +123,14 @@
     const copy = chapter.querySelector('.legend-copy');
     const counter = chapter.querySelector('.roster-controls b');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    group.innerHTML = figures.map(({ file, title }) => `
+    group.innerHTML = figures.map(({ file, title }, i) => `
       <button type="button" aria-pressed="false" aria-label="${title} ${notes[file][0]}">
+        <svg class="legend-plate" aria-hidden="true"><use href="#legend-plate" /></svg>
+        <span class="legend-id" aria-hidden="true">${i + 1}</span>
+        <span class="legend-name">${title}</span>
         <span class="legend-portrait"><img src="assets/${file}.webp" alt="" loading="lazy" decoding="async" /></span>
-        <span class="legend-label">${title}<small lang="en">${notes[file][0]}</small></span>
+        <svg class="legend-pin" aria-hidden="true"><use href="#legend-pin" /></svg>
+        <span class="legend-label" lang="en">${notes[file][0]}</span>
       </button>`).join('');
     const buttons = [...group.children];
     let current = -1;
