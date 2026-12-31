@@ -11,12 +11,12 @@
     <title>Laits · 云端画册</title>
     <link rel="icon" href="assets/favicon.png" />
     <link rel="preload" href="assets/cover-land.webp" as="image" media="(min-aspect-ratio: 1/1)" />
-    <link rel="stylesheet" href="style.css?v=liquid1" />
+    <link rel="stylesheet" href="style.css?v=liquid2" />
     <link rel="stylesheet" href="viewer.css" />
     <link rel="stylesheet" href="controls.css" />
     <script defer src="collection.js"></script>
     <script defer src="viewer.js"></script>
-    <script defer src="app.js?v=liquid1"></script>
+    <script defer src="app.js?v=liquid2"></script>
     <script defer src="model-data.js"></script>
     <script defer src="software.js"></script>
     <script defer src="renderer.js"></script>
@@ -103,7 +103,32 @@
             xChannelSelector="R"
             yChannelSelector="G"
             scale="0"
+            data-band="1"
+            result="core"
           />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="normals"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            scale="0"
+            data-band="1.034"
+            result="warm"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="normals"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            scale="0"
+            data-band="0.965"
+            result="cool"
+          />
+          <feColorMatrix in="warm" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+          <feColorMatrix in="core" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+          <feColorMatrix in="cool" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+          <feBlend in="red" in2="green" mode="screen" result="rg" />
+          <feBlend in="rg" in2="blue" mode="screen" />
         </filter>
         <filter
           id="tab-lens"
@@ -120,7 +145,32 @@
             xChannelSelector="R"
             yChannelSelector="G"
             scale="0"
+            data-band="1"
+            result="core"
           />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="normals"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            scale="0"
+            data-band="1.034"
+            result="warm"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="normals"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            scale="0"
+            data-band="0.965"
+            result="cool"
+          />
+          <feColorMatrix in="warm" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+          <feColorMatrix in="core" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+          <feColorMatrix in="cool" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+          <feBlend in="red" in2="green" mode="screen" result="rg" />
+          <feBlend in="rg" in2="blue" mode="screen" />
         </filter>
       </defs>
     </svg>
@@ -128,6 +178,40 @@
     <header class="mast">
       <div class="glass-bar" aria-hidden="true"></div>
       <div class="glass-slider" aria-hidden="true"></div>
+      <svg class="drop-skin" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="drop-edge" x1="0%" x2="36%" y1="0%" y2="100%">
+            <stop stop-color="#ffffff" />
+            <stop offset=".24" stop-color="#fffdf6" stop-opacity=".9" />
+            <stop offset=".52" stop-color="#fff8f0" stop-opacity=".26" />
+            <stop offset=".8" stop-color="#ffe6ce" stop-opacity=".64" />
+            <stop offset="1" stop-color="#ffffff" />
+          </linearGradient>
+          <linearGradient id="drop-tint" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#fff" stop-opacity=".74" />
+            <stop offset=".16" stop-color="#fff" stop-opacity=".19" />
+            <stop offset=".55" stop-color="#fff6eb" stop-opacity=".02" />
+            <stop offset=".8" stop-color="#ffb47f" stop-opacity=".18" />
+            <stop offset=".94" stop-color="#eb955f" stop-opacity=".32" />
+            <stop offset="1" stop-color="#fff6ef" stop-opacity=".7" />
+          </linearGradient>
+        </defs>
+        <path
+          class="drop-outline"
+          stroke="url(#drop-edge)"
+          stroke-width="1.5"
+          fill="url(#drop-tint)"
+          vector-effect="non-scaling-stroke"
+        />
+        <path
+          class="drop-flare"
+          fill="none"
+          stroke="#fff"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
       <a class="signature" href="#home" aria-label="Laits · 返回封面">
         <span>COMING</span><svg aria-hidden="true"><use href="#i-eyes" /></svg><span>TO YOU</span>
       </a>

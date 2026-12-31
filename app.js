@@ -11,6 +11,11 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const bar = find('.glass-bar');
   const slider = find('.glass-slider');
+  const skin = find('.drop-skin');
+  const outline = find('.drop-outline');
+  const flare = find('.drop-flare');
+  const canShape = window.CSS?.supports('clip-path', 'path("M0 0 L1 1 Z")');
+  slider.classList.toggle('shaped', !!canShape);
   const rail = find('.index-links');
 
   // Encode the x and y offsets of rays crossing a rounded glass edge in R and G.
@@ -26,13 +31,14 @@
     if (!ctx) return;
     const pixels = ctx.createImageData(w, h);
     const r = Math.min(radius, h / 2, w / 2);
-    const bevel = Math.min(r, h * (tab ? 0.47 : 0.38));
-    const reach = bevel * (tab ? 1.24 : 1.52);
+    // A steeper rolled rim focuses the distortion along the lip, leaving the center clear.
+    const bevel = Math.min(r, h * (tab ? 0.42 : 0.32));
+    const reach = Math.min(h * 0.95, bevel * (tab ? 2.18 : 2.82));
     const norm = new Float32Array(Math.ceil(bevel * 10) + 1);
     for (let i = 0; i < norm.length; i++) {
       const t = Math.min(1, i / (bevel * 10));
-      const a = Math.asin(0.99 * (1 - t));
-      const b = Math.asin(Math.sin(a) / 1.48);
+      const a = Math.asin(0.995 * (1 - t ** 1.32));
+      const b = Math.asin(Math.sin(a) / 1.52);
       norm[i] = Math.tan(a - b) * (1 - t * t);
     }
     for (let y = 0; y < h; y++) {
@@ -81,8 +87,11 @@
     image.setAttribute('width', w);
     image.setAttribute('height', h);
     image.setAttribute('href', map.url);
-    filter.querySelector('feDisplacementMap').setAttribute('scale', map.scale);
-    const glass = tab ? 'saturate(156%) brightness(1.035) blur(0.7px)' : 'saturate(138%) blur(2.6px)';
+    // A small difference between the three ray lengths gives the curved rim a fine spectral edge.
+    for (const band of filter.querySelectorAll('feDisplacementMap')) {
+      band.setAttribute('scale', map.scale * Number(band.dataset.band));
+    }
+    const glass = tab ? 'saturate(142%) brightness(1.055) blur(0.48px)' : 'saturate(126%) blur(1.35px)';
     el.style.backdropFilter = `${glass} url(#${id})`;
   }
 
@@ -92,59 +101,165 @@
     flight = null,
     destination = null;
   let releaseTimer;
+  // The front and rear of the drop follow separate trajectories. Store the shape as
+  // well as the position, so another click can pick it up at any point in flight.
+  let drop = null;
+  const mix = (a, b, t) => a + (b - a) * t;
+  function ease(t) {
+    const u = Math.max(0, Math.min(1, t));
+    return u * u * u * (10 + u * (-15 + 6 * u));
+  }
+  const pulse = (t, start, peak, end) =>
+    t < peak ? ease((t - start) / (peak - start)) : 1 - ease((t - peak) / (end - peak));
+
+  function paintDrop(frame, width, height) {
+    drop = frame;
+    const { cx, cy, w, h, pull, tilt, lift } = frame;
+    const sx = w / width,
+      sy = h / height;
+    const pose = `translate3d(${cx - w / 2}px,${cy - h / 2}px,0) scale(${sx},${sy})`;
+    slider.style.transform = pose;
+    skin.style.transform = pose;
+    // Use local coordinates for both the refracting silhouette and its specular outline.
+    // The radii at the two ends stay rounded while the neck stretches and thins.
+    const xy = (x, y) => `${(x / sx).toFixed(2)} ${(y / sy).toFixed(2)}`;
+    const cyL = (h - tilt) / 2,
+      cyR = (h + tilt) / 2,
+      half = (h - Math.abs(tilt)) / 2;
+    const l = half * (1 - 0.24 * Math.max(0, pull));
+    const r = half * (1 - 0.24 * Math.max(0, -pull));
+    const lx = Math.min(w * 0.485, l),
+      rx = Math.min(w * 0.485, r);
+    const x1 = lx,
+      x2 = w - rx,
+      gap = x2 - x1,
+      mid = mix(x1, x2, 0.5 - 0.1 * pull);
+    const neck = half * (1 - 0.48 * Math.abs(pull));
+    const top = h * 0.5 - neck,
+      bottom = h * 0.5 + neck;
+    const leftTop = cyL - l,
+      rightTop = cyR - r,
+      leftBottom = cyL + l,
+      rightBottom = cyR + r;
+    const bend = lift * Math.min(w * 0.08, gap * 0.18);
+    const k = 0.552285;
+    const d = [
+      `M${xy(0, cyL)}`,
+      `C${xy(0, cyL - k * l)} ${xy(x1 * (1 - k) + bend, leftTop)} ${xy(x1 + bend, leftTop)}`,
+      `C${xy(x1 + gap * 0.21 + bend, leftTop)} ${xy(mid - gap * 0.19, top)} ${xy(mid, top)}`,
+      `C${xy(mid + gap * 0.19, top)} ${xy(x2 - gap * 0.21 - bend, rightTop)} ${xy(x2 - bend, rightTop)}`,
+      `C${xy(w - rx * (1 - k) - bend, rightTop)} ${xy(w, cyR - k * r)} ${xy(w, cyR)}`,
+      `C${xy(w, cyR + k * r)} ${xy(w - rx * (1 - k) + bend, rightBottom)} ${xy(x2 + bend, rightBottom)}`,
+      `C${xy(x2 - gap * 0.21 + bend, rightBottom)} ${xy(mid + gap * 0.19, bottom)} ${xy(mid, bottom)}`,
+      `C${xy(mid - gap * 0.19, bottom)} ${xy(x1 + gap * 0.21 - bend, leftBottom)} ${xy(x1 - bend, leftBottom)}`,
+      `C${xy(x1 * (1 - k) - bend, leftBottom)} ${xy(0, cyL + k * l)} ${xy(0, cyL)}Z`,
+    ].join(' ');
+    if (canShape) slider.style.clipPath = `path("${d}")`;
+    outline.setAttribute('d', d);
+    // Two little arcs track opposite edges of the changing surface.
+    flare.setAttribute(
+      'd',
+      `M${xy(lx * 0.18, cyL - l * 0.32)} Q${xy(lx * 0.41, leftTop + 1.6)} ${xy(lx + bend + gap * 0.065, leftTop + 2.4)} M${xy(w - rx * 0.13, cyR + r * 0.22)} Q${xy(w - rx * 0.35, rightBottom - 2)} ${xy(x2 + bend, rightBottom - 2.5)}`,
+    );
+    slider.style.setProperty('--glint', frame.glint + '%');
+  }
+
   function placeSlider(animate) {
     const bounds = mast.getBoundingClientRect();
     const link = links[current].getBoundingClientRect();
-    const css = getComputedStyle(mast);
-    const gap = parseFloat(css.getPropertyValue('--slide-inset'));
-    const measurement = document.createRange();
-    measurement.selectNodeContents(links[current]);
-    const text = measurement.getBoundingClientRect();
-    const w = Math.min(link.width - 2 * gap, text.width + Math.min(42, link.height * 0.96));
+    const gap = parseFloat(getComputedStyle(mast).getPropertyValue('--slide-inset'));
+    const range = document.createRange();
+    range.selectNodeContents(links[current]);
+    const w = Math.min(
+      link.width - 2 * gap,
+      range.getBoundingClientRect().width + Math.min(42, link.height * 0.96),
+    );
     const h = link.height - (link.height > 40 ? 4 : 3);
-    const x = link.left - bounds.left + (link.width - w) / 2;
-    const y = link.top - bounds.top + (link.height - h) / 2;
-    const start = slider.getBoundingClientRect();
-    const dx = start.x + start.width / 2 - (link.x + link.width / 2);
-    const dy = start.y + start.height / 2 - (link.y + link.height / 2);
-    const distance = Math.hypot(dx, dy);
-    flight?.cancel();
-    flight = null;
-    slider.classList.remove('is-moving');
-    Object.assign(slider.style, {
-      width: `${w}px`,
-      height: `${h}px`,
-      transform: `translate3d(${x}px,${y}px,0)`,
-      visibility: 'visible',
-    });
-    refract(slider, 'tab-lens', w, h, h / 2, true);
-    if (!animate || reduced.matches || !slider.animate || distance < 0.75 || !start.width) return;
-    // Capture the in-flight position on a second click. Stretch in the direction of travel,
-    // then round out again as the lens settles on the new label.
-    const stretch = Math.min(0.27, distance / 700 + 0.1);
-    const sx = (stretch * Math.abs(dx)) / distance,
-      sy = (stretch * Math.abs(dy)) / distance;
-    const frames = [];
-    for (let n = 0; n <= 36; n++) {
-      const t = n / 36;
-      const remain = (1 - t) ** 4 * (1 + 4 * t);
-      const pull = Math.sin(Math.PI * Math.min(1, t / 0.67)) ** 2;
-      const recoil = t < 0.56 ? 0 : Math.sin((Math.PI * (t - 0.56)) / 0.44) ** 2;
-      const scaleX = 1 + (start.width / w - 1) * remain + (sx - 0.3 * sy) * pull - 0.047 * recoil;
-      const scaleY = 1 + (start.height / h - 1) * remain + (sy - 0.38 * sx) * pull + 0.045 * recoil;
-      frames.push({
-        transform: `translate3d(${x + dx * remain}px,${y + dy * remain}px,0) scale(${scaleX},${scaleY})`,
-      });
-    }
-    slider.classList.add('is-moving');
-    flight = slider.animate(frames, {
-      duration: Math.min(565, 360 + distance * 0.34),
-      easing: 'linear',
-    });
-    flight.onfinish = () => {
-      slider.classList.remove('is-moving');
-      flight = null;
+    const target = {
+      cx: link.x + link.width / 2 - bounds.x,
+      cy: link.y + link.height / 2 - bounds.y,
+      w,
+      h,
+      pull: 0,
+      tilt: 0,
+      lift: 0,
+      glint: 120,
     };
+    const start = drop || target;
+    const dx = target.cx - start.cx,
+      dy = target.cy - start.cy;
+    const distance = Math.hypot(dx, dy);
+    cancelAnimationFrame(flight);
+    for (const layer of [slider, skin])
+      Object.assign(layer.style, { width: `${w}px`, height: `${h}px`, visibility: 'visible' });
+    refract(slider, 'tab-lens', w, h, h / 2, true);
+    if (!animate || reduced.matches || distance < 0.8) {
+      paintDrop(target, w, h);
+      return;
+    }
+    const ux = dx / distance,
+      uy = dy / distance;
+    const horizontal = Math.abs(ux),
+      vertical = Math.abs(uy);
+    const scale = horizontal * w + vertical * h;
+    const duration = Math.min(880, 670 + Math.sqrt(distance) * 7.2);
+    const delay = Math.min(0.205, (0.47 * scale) / (distance + scale * 0.46));
+    const travel = 0.585 - 0.78 * delay;
+    const startTime = performance.now();
+    const cap = Math.min(distance * 0.16, scale * 0.135);
+    function advance(now) {
+      const t = Math.max(0, (now - startTime) / duration);
+      if (t >= 1 || reduced.matches) {
+        paintDrop(target, w, h);
+        flight = null;
+        return;
+      }
+      const nose = ease(t / travel),
+        tail = ease((t - delay) / travel),
+        progress = (nose + tail) / 2;
+      const stretch = nose - tail;
+      const tension = Math.min(1, (stretch * distance) / (0.75 * scale));
+      const settle = ease(t / 0.53);
+      // Impact compresses the leading edge, followed by two diminishing rebounds.
+      const recoil =
+        pulse(t, 0.405, 0.595, 0.725) -
+        0.44 * pulse(t, 0.61, 0.74, 0.845) +
+        0.15 * pulse(t, 0.765, 0.86, 0.985);
+      const squash =
+        0.215 * pulse(t, 0.45, 0.607, 0.714) -
+        0.118 * pulse(t, 0.625, 0.733, 0.84) +
+        0.048 * pulse(t, 0.761, 0.851, 0.955) -
+        0.013 * pulse(t, 0.875, 0.94, 1);
+      const extension = Math.min(stretch * distance, 1.55 * scale);
+      const width =
+        mix(start.w, w, settle) *
+          (1 - 0.16 * tension * vertical ** 2 - squash * (horizontal - 0.45 * vertical)) +
+        extension * horizontal;
+      const height =
+        mix(start.h, h, settle) *
+          (1 - 0.12 * tension * horizontal ** 2 - squash * (vertical - 0.56 * horizontal)) +
+        extension * vertical * (1 - 0.62 * horizontal);
+      const tilt = start.tilt * (1 - settle) + Math.sign(ux) * uy * extension * horizontal * 0.7;
+      const cy = mix(start.cy, target.cy, progress) + uy * recoil * cap;
+      const cx = mix(start.cx, target.cx, progress) + ux * recoil * cap;
+      const maxH = 2 * Math.min(cy - 1.5, bounds.height - cy - 1.5);
+      paintDrop(
+        {
+          cx,
+          cy,
+          w: width,
+          h: Math.min(height, maxH),
+          pull: Math.max(-1, Math.min(1, start.pull * (1 - settle) + ux * tension)),
+          tilt: Math.max(-height * 0.48, Math.min(height * 0.48, tilt)),
+          lift: start.lift * (1 - settle) + tension * uy,
+          glint: ux >= 0 ? 125 - 148 * ease(t / 0.79) : -23 + 148 * ease(t / 0.79),
+        },
+        w,
+        h,
+      );
+      flight = requestAnimationFrame(advance);
+    }
+    advance(startTime);
   }
   function layoutGlass() {
     const b = bar.getBoundingClientRect();

@@ -177,8 +177,10 @@ svg {
 .mast.pinned {
   transform: translateY(-6px);
 }
+/* A clear center with a narrow reflective lip. Both lenses sit below the type. */
 .glass-bar,
-.glass-slider {
+.glass-slider,
+.drop-skin {
   position: absolute;
   pointer-events: none;
   user-select: none;
@@ -187,33 +189,34 @@ svg {
 .glass-bar {
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(162deg, #fffdfb7d, #fff5ea4a 42%, #fffaf45c 70%, #fff9f0a1), #fff8f229;
-  -webkit-backdrop-filter: saturate(142%) blur(10px);
-  backdrop-filter: saturate(142%) blur(10px);
+  background: linear-gradient(162deg, #fffdfb46, #fff5ea10 32%, #e3f0ff12 64%, #fff9f04a), #fff9f20c;
+  -webkit-backdrop-filter: saturate(145%) blur(4px);
+  backdrop-filter: saturate(145%) blur(4px);
   box-shadow:
-    inset 0 1.4px 1px #fffffffa,
-    inset 1.3px 0 1px #fffaf6db,
-    inset -1px 0 1.5px #ffffffb8,
-    inset 0 -1.5px 2px #fffaf4d1,
-    inset 0 -4px 8px #9c503418,
-    inset 0 4px 11px #ffffff40,
-    0 1px 2px #70381419,
-    0 8px 24px #6d382317;
+    inset 0 1.6px 1px #fff,
+    inset 1.4px 0 1.4px #f9feffeb,
+    inset -1px 0 1px #ffffffba,
+    inset 0 -1.6px 1.8px #fffefaee,
+    inset 0 -3.5px 3px #8b4a3740,
+    inset 0 5px 6px #ffffff52,
+    0 1px 2px #713e2a20,
+    0 6px 13px #6d382318,
+    0 12px 29px #7e4c3211;
 }
 .glass-bar::after,
-.glass-slider::after {
+.glass-bar::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1.5px;
   background: linear-gradient(
-    113deg,
+    115deg,
     #fff 1%,
-    #fff8ef29 14%,
-    #fff6ec12 34%,
-    #fffdf5ef 60%,
-    #fff4f824 74%,
+    #e7f6ffd9 9%,
+    #fff8e92b 23%,
+    #fffdf5b8 45%,
+    #ffd7c23b 72%,
     #fff 98%
   );
   -webkit-mask:
@@ -223,73 +226,87 @@ svg {
   mask-composite: exclude;
 }
 .glass-bar::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border-radius: inherit;
-  background:
-    linear-gradient(176deg, #fff9 0%, #ffffff17 25%, transparent 41%),
-    linear-gradient(0deg, #fff5dd29, transparent 28%);
+  inset: 2px 3px;
+  padding: 2px;
+  background: linear-gradient(
+    115deg,
+    #ffffffd9,
+    #eff9ff12 9%,
+    transparent 23%,
+    #ffffff97 48%,
+    #ffd8b60a 72%,
+    #fff9f3ac
+  );
+  opacity: 0.76;
 }
 .pinned .glass-bar {
-  background-color: #fff7eb63;
+  background-color: #fff6ea30;
 }
-.glass-slider {
+.glass-slider,
+.drop-skin {
   top: 0;
   left: 0;
-  border-radius: 100px;
   visibility: hidden;
-  transform-origin: center;
+  transform-origin: 0 0;
+}
+.glass-slider {
+  border-radius: 100px;
   background:
-    linear-gradient(156deg, #ffffffe0 0%, #fff8ef68 28%, #ffffff12 47%, #ffd4b743 71%, #fff9edd6 100%),
-    linear-gradient(0deg, #ffaf7e6e, #ffcfae35 48%, #fff4e060);
-  -webkit-backdrop-filter: saturate(168%) brightness(1.04) blur(2px);
-  backdrop-filter: saturate(168%) brightness(1.04) blur(2px);
-  box-shadow:
-    inset 0 1.5px 1.5px #fff,
-    inset 1.4px 0 1.7px #ffffffee,
-    inset -1px 0 1px #fffef8,
-    inset 0 -1.6px 1.3px #fff8e9,
-    inset 0 -4px 6px #d46b4140,
-    inset 0 4px 10px #fff9,
-    0 0 0 0.75px #b770492e,
-    0 2px 4px #99562629,
-    0 5px 12px #964c2724;
+    linear-gradient(145deg, #ffffff78, #fffaf22e 26%, #ffffff06 50%, #ffc79924 72%, #fff5e867),
+    linear-gradient(0deg, #ffaf7e4d, #ffb18020 52%, #fffce932);
+  -webkit-backdrop-filter: saturate(165%) brightness(1.06) blur(1.5px);
+  backdrop-filter: saturate(165%) brightness(1.06) blur(1.5px);
+}
+.glass-slider.shaped {
+  border-radius: 0;
 }
 .glass-slider::before {
   content: '';
   position: absolute;
-  inset: 2px 5px;
-  border-radius: inherit;
+  inset: 0;
   background:
-    radial-gradient(ellipse 61% 43% at 32% 0%, #ffffffe6, transparent 85%),
-    radial-gradient(ellipse 42% 25% at 69% 100%, #fffceea6, transparent),
-    linear-gradient(117deg, transparent 22%, #fff7 40%, transparent 61%);
+    radial-gradient(ellipse 56% 25% at 33% 1%, #fff9, transparent 88%),
+    radial-gradient(ellipse 55% 17% at 67% 100%, #fffdec9e, transparent),
+    linear-gradient(118deg, transparent 25%, #fff1 38%, #ffffff87 45%, #fff3 51%, transparent 64%);
   background-position:
     0 0,
     0 0,
-    108% 50%;
+    var(--glint, 120%) 50%;
   background-size:
     100% 100%,
     100% 100%,
-    190% 100%;
+    220% 100%;
+  background-repeat: no-repeat;
 }
-.glass-slider.is-moving::before {
-  animation: skim 0.52s ease-out;
+.drop-skin {
+  overflow: visible;
+  stroke: none;
+  fill: none;
+  filter: drop-shadow(0 1px 1px #79473550) drop-shadow(0 4px 4px #a154362e);
 }
-@keyframes skim {
-  from {
-    background-position:
-      0 0,
-      0 0,
-      150% 50%;
-  }
-  to {
-    background-position:
-      0 0,
-      0 0,
-      -30% 50%;
-  }
+.drop-flare {
+  opacity: 0.9;
+}
+/* A local halo preserves contrast without tinting the entire lens. */
+.mast .signature,
+.mast .index-links a,
+.mast .overview {
+  text-shadow:
+    0 0 2px #fff8f2e0,
+    0 1px 6px #fff6efb3;
+}
+.pinned .index-links a,
+.pinned .signature,
+.pinned .overview {
+  text-shadow:
+    0 0 1px #fffaf5,
+    0 0 3px #fffaf3,
+    0 0 6px #fff8f0,
+    0 0 12px #fff6e7;
+}
+.pinned .signature svg,
+.pinned .overview svg {
+  filter: drop-shadow(0 0 2px #fff9f2) drop-shadow(0 0 4px #fff9f2cc);
 }
 .signature,
 .index-links,
@@ -316,7 +333,7 @@ svg {
   font-size: 16px;
   letter-spacing: 0.03em;
   white-space: nowrap;
-  background: linear-gradient(155deg, #fffdf8a1, #fffaf033 75%);
+  background: linear-gradient(155deg, #fffdf862, #fffaf01f 75%);
   box-shadow:
     inset 0 1px 1px #fff,
     inset 0 -1px 1px #fff9,
@@ -371,7 +388,7 @@ svg {
   letter-spacing: 0.025em;
   line-height: 1.15;
   white-space: nowrap;
-  text-shadow: 0 1px 5px #fffaf5b0;
+
   transition: color 0.2s;
 }
 .index-links a[aria-current],
